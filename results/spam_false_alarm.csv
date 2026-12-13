@@ -1,0 +1,5 @@
+model,source,n,predicted_phishing,percent_predicted_phishing,threshold
+tfidf_lr,CEAS_08,1468,14,0.9536784741144414,0.6322934856806731
+tfidf_lr,Enron,1331,121,9.090909090909092,0.6322934856806731
+tfidf_lr,Ling,44,0,0.0,0.6322934856806731
+tfidf_lr,SpamAssasin,157,8,5.095541401273885,0.6322934856806731
