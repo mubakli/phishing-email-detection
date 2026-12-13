@@ -134,7 +134,7 @@ Birincisi, kaynaklar arası deneylerde gördüğümüz eşik/kalibrasyon kaymas�
 
 ---
 
-## 2. Zor / Eleştirel Sorular (8 Soru)
+## 2. Zor / Eleştirel Sorular (12 Soru)
 
 **Z1. "TF-IDF + Lojistik Regresyon ana testte zaten %99.69 doğruluk ve 0.9968 PR-AUC alıyor. O hâlde derin öğrenmeye (BiLSTM ve DistilBERT) ne gerek var?"**
 Bu tamamen haklı bir soru ve aslında projenin ana mesajını destekliyor: eğitim ve test dağılımı aynı kaynaklardan geldiğinde (i.i.d. bölme), 1–2 gram TF-IDF + LR gibi hızlı ve düşük maliyetli bir doğrusal model gerçekten de neredeyse tavan başarımına ulaşıyor ve bu durumda ağır bir derin öğrenme modeli kurmak tek başına gerekçelendirilemez. Derin öğrenmeye neden ihtiyaç duyduğumuzu gösteren yer ana test değil, **kaynaklar arası (cross-source) genelleme** ve yeni kelime örüntülerine uyumdur: TF-IDF yalnızca eğitimde birebir gördüğü kelimelere ağırlık verebildiği için, Nazario'dan Nigerian_Fraud'a geçerken duyarlılığı %2.86'ya çöküyor. Önceden eğitilmiş Transformer'lar (DistilBERT) eş anlamlı ve bağlamsal benzerlikleri taşıyabildiği için alan kayması altında farklı davranır (üç modelin kaynaklar arası kesin kıyaslaması için *sonuç tablosuna bakınız*). Dolayısıyla projemiz "derin öğrenme her zaman kazanır" demek yerine, *ne zaman* basit modelin yettiğini ve *ne zaman* bağlamsal temsile ihtiyaç duyulduğunu kanıta dayalı olarak gösteriyor.
@@ -159,6 +159,18 @@ Bu iyi yakalanmış bir uygulama detayıdır. `src/models/bilstm.py` içinde sı
 
 **Z8. "Literatürde GPT-4 gibi büyük dil modelleri (ör. ChatSpamDetector, Koide vd. 2024) %99.7 doğruluk ve sıfır-atış (zero-shot) çok dilli genelleme alıyorsa, BiLSTM ve DistilBERT gibi küçük modellerin ne anlamı kaldı?"**
 Büyük dil modelleri sıfır-atış genelleme ve açıklama kalitesinde gerçekten çok güçlüdür, ancak bir kurumun e-posta sunucusundan geçen her e-postayı (satır içi / inline filtreleme) ticari bir LLM API'sine göndermek üç ciddi engel yaratır: **gizlilik** (kurumsal e-postaların üçüncü parti buluta çıkması), **gecikme (latency)** ve **maliyet** (milyonlarca e-postada token maliyeti). DistilBERT (~66M parametre) veya BiLSTM gibi kompakt modeller tamamen kurum içi (on-premise) tek bir sunucuda milisaniyeler içinde ve sıfır API maliyetiyle çalışabilir. Bu yüzden pratikte en mantıklı mimari, hafif yerel modellerle (TF-IDF/DistilBERT) tüm trafiği hızlıca süzmek ve yalnızca belirsiz/yüksek riskli azınlık vakaları daha büyük bir LLM'e veya insan analiste yönlendirmektir.
+
+**Z9. "Aynı dağılımda TF-IDF ile DistilBERT neredeyse aynı (F1 0,986 vs 0,987). O zaman neden derin öğrenme?"**
+Aynı dağılımda fark yok, çünkü bu veri setinde görev büyük ölçüde kaynağa özgü kelime dağarcığıyla çözülebiliyor; zaten bunu göstermek istedik. Fark kaynak değişince ortaya çıkıyor: Nazario ile eğitip Nigerian'ı test ettiğimizde DistilBERT recall 0,22 / PR-AUC 0,86, TF-IDF 0,03 / 0,77, BiLSTM 0,01 / 0,45. Ön-eğitim sayesinde DistilBERT görmediği phishing türünü daha iyi sıralıyor. Sıfırdan eğitilen BiLSTM ise 30 bin e-postayla genellemede en zayıf kaldı.
+
+**Z10. "DistilBERT genel spam'in %16,6'sını phishing sanıyor, TF-IDF sadece %4,8. Bu en iyi modelin en kötü olduğu anlamına gelmiyor mu?"**
+Bu bir ödünleşim. DistilBERT corpus kelimelerini ezberlemek yerine daha geniş bir "şüpheli e-posta" kavramı öğreniyor. Bu, görülmemiş phishing türünde işe yarıyor ama hesap/para temalı spam'i de phishing sanmasına yol açıyor (en çok Enron spam'inde, %20). Gerçek kullanımda önce bir spam filtresi koymak veya 3 sınıflı (meşru/spam/phishing) model eğitmek gerekir. Spam'i eğitimden bilerek çıkardık; bu sonuç o kararın sınırını da gösteriyor.
+
+**Z11. "BiLSTM attention ağırlıkları neredeyse eşit görünüyor. Açıklama olarak güvenilir mi?"**
+Evet, dağılım oldukça düz: 81 tokenlık bir örnekte en düşük ağırlık en yüksek ağırlığın %56'sı. Bunun sebebi BiLSTM gizli durumlarının zaten tüm bağlamı taşıması; attention seçici olmak zorunda kalmıyor. Demoda farkı görmek için min–max ölçekledik. En yüksek ağırlıklar yine anlamlı kelimelerde (account, confirm, update). Literatürde de attention'ın tek başına açıklama sayılamayacağı tartışılıyor (Jain & Wallace 2019, "Attention is not Explanation"). Bu yüzden TF-IDF katkılarını da yanında gösteriyoruz.
+
+**Z12. "En emin hatalarınıza baktınız mı?"**
+Baktık, results/error_analysis.md dosyasında. Üç modelin de en emin "kaçırdığı" phishing örneklerinin bir kısmı aslında etiket hatası: Nigerian_Fraud içinde kostüm alışverişiyle ilgili bir e-posta ve bir penny-stock reklamı var. Gerçek hatalar ise çok kısa e-postalar (içeriği orijinalde resim/bağlantı olan), harfleri arasına görünmez karakter konmuş metin ve IT bakım duyurusu gibi yazılmış phishing. 6.427 test örneğinin yalnızca 11'inde üç model birden yanılıyor; bu da modellerin kısmen farklı yerlerde hata yaptığını, bir ensemble'ın faydalı olabileceğini gösteriyor.
 
 ---
 

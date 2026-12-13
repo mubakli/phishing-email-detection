@@ -13,14 +13,13 @@ from importlib.util import find_spec
 from pathlib import Path
 
 import gradio as gr
-from bs4 import BeautifulSoup
 from sklearn.pipeline import Pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.inference import Predictor, load_model
-from src.preprocess import clean_text, extract_urls
+from src.preprocess import clean_text, extract_urls, html_to_text
 
 
 LOGGER = logging.getLogger(__name__)
@@ -68,7 +67,7 @@ def read_eml(path: str | Path) -> tuple[str, str, str, list[list[str]]]:
     html = bodies.get("text/html")
     plain_body = read_text_part(plaintext) if plaintext is not None else ""
     markup = read_text_part(html) if html is not None else ""
-    body = plain_body if plain_body.strip() else BeautifulSoup(markup, "html.parser").get_text(" ", strip=True)
+    body = plain_body if plain_body.strip() else html_to_text(markup).strip()
     return subject, body, f"{plain_body}\n{unescape(markup)}", attachments
 
 
@@ -148,8 +147,10 @@ def predict(subject: str, body: str, eml_path: str | None, models: dict[str, Pre
     attention = []
     if model := scoring_models.get("bilstm"):
         weights = model.explain(cleaned)
-        peak = max((weight for _, weight in weights), default=0.0)
-        attention = [(f"{token} ", weight / peak) for token, weight in weights] if peak else []
+        # BiLSTM attention is fairly flat (contextual hidden states), so min-max scale for visible contrast.
+        low = min((weight for _, weight in weights), default=0.0)
+        span = max((weight for _, weight in weights), default=0.0) - low
+        attention = [(f"{token} ", (weight - low) / span) for token, weight in weights] if span > 0 else []
 
     baseline = scoring_models.get("tfidf_lr")
     return {
@@ -204,7 +205,7 @@ def build_demo() -> gr.Blocks:
         with gr.Accordion("Temizlenmiş model girdisi", open=False):
             cleaned = gr.Textbox(label="Temizlenmiş metin", lines=5, interactive=False, show_label=False)
         with gr.Accordion("BiLSTM dikkat ağırlıkları", open=True, visible="bilstm" in models):
-            gr.Markdown("Renkler göreli dikkat ağırlığını gösterir. En yüksek ağırlık 1 olarak ölçeklenir.")
+            gr.Markdown("Renkler göreli dikkat ağırlığını gösterir: en düşük ağırlık 0, en yüksek 1 olacak şekilde ölçeklenir.")
             attention = gr.HighlightedText(show_label=False, show_inline_category=False, interactive=False)
         with gr.Accordion("TF-IDF + LR kelime katkıları", open=True, visible="tfidf_lr" in models):
             gr.Markdown("Pozitif katkılar PHISHING olasılığını artırır, negatif katkılar azaltır.")

@@ -62,6 +62,20 @@ python app/app.py
 `prepare_data.py` is deterministic: the Colab notebook regenerates the splits and asserts they are
 identical to the committed `data/splits/*_ids.txt`, so every model is trained and tested on the same rows.
 Model weights are not committed (size); they are produced by the commands above.
+The demo always loads TF-IDF + LR; BiLSTM and DistilBERT are added automatically when `torch` (and
+`transformers`) are installed and `models/bilstm/`, `models/distilbert/` exist (unzip the Colab export
+`phishing_training.zip` into the repo root): `pip install torch transformers`.
+
+## Main results (test set)
+| Model | Precision | Recall | F1 | PR-AUC | Recall, Nazario→Nigerian | Spam flagged as phishing |
+|---|---:|---:|---:|---:|---:|---:|
+| TF-IDF + LR | 0.993 | 0.979 | 0.986 | 0.997 | 0.03 | 4.8 % |
+| BiLSTM + Attention | 0.996 | 0.951 | 0.973 | 0.995 | 0.01 | 7.9 % |
+| DistilBERT | 0.989 | 0.985 | 0.987 | 0.998 | 0.22 | 16.6 % |
+
+All models are near-perfect on the same distribution but recall collapses when the phishing source changes;
+the pre-trained DistilBERT generalises best yet also flags the most generic spam. Details:
+[`reports/technical_report.md`](reports/technical_report.md).
 
 ## Method in one paragraph
 Six public corpora (Nazario, Nigerian fraud, Enron, Ling-Spam, CEAS-2008, SpamAssassin) →

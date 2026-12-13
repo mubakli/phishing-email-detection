@@ -5,7 +5,6 @@ scikit-learn
 matplotlib
 pyyaml
 datasketch>=2.0,<3
-beautifulsoup4
 kagglehub
 joblib
 gradio

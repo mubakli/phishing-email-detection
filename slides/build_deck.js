@@ -337,7 +337,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   s.addNotes(
     "Rastgele ama grup bazlı bölünmüş test setinde sonuçlar. " +
     avail.map((m) => `${m.name}: F1 ${fmt(m.key, "f1")}, PR-AUC ${fmt(m.key, "pr_auc")}, ${S[m.key].fp} yanlış alarm, ${S[m.key].fn} kaçırılan phishing.`).join(" ") +
-    " Eğitim eğrilerinde doğrulama kaybı ile eğitim kaybı arasındaki fark aşırı öğrenmeyi gösteriyor; en iyi epoch'u doğrulama PR-AUC ile seçtik. " +
+    " BiLSTM'de 3. epoch'tan sonra doğrulama kaybı yükselirken eğitim kaybı düşmeye devam ediyor (aşırı öğrenme); erken durdurma 7. epoch'ta devreye girdi, en iyi epoch'u doğrulama PR-AUC ile seçtik. DistilBERT 3 epoch boyunca kararlı. " +
     "Bu kadar yüksek skor literatürle uyumlu ama bizim için bir uyarı işareti: aşağıdaki slayt bunu test ediyor.");
 }
 
@@ -398,6 +398,9 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     "Kaynaklar arası testte bir phishing kaynağını eğitimden tamamen çıkarıp sadece testte kullandık. " +
     "Sonuç: aynı dağılımdaki ≈%98 recall, kaynak değişince dramatik düşüyor. ROC-AUC'nin görece yüksek kalması, modellerin sıralamayı kısmen koruduğunu ama " +
     "doğrulama setinde seçilen eşiğin yeni kaynağa taşınamadığını gösteriyor. Bu, literatürdeki %99 skorların büyük kısmının kaynak ipucu olabileceğini destekliyor. " +
+    `Modeller arasında en dayanıklısı ön-eğitimli DistilBERT: Nazario ile eğitilip Nigerian üzerinde test edildiğinde PR-AUC ${fmt("xs_train_nazario_distilbert", "pr_auc")}, TF-IDF ${fmt("xs_train_nazario_tfidf_lr", "pr_auc")}, BiLSTM ${fmt("xs_train_nazario_bilstm", "pr_auc")}. Geniş metin üzerinde ön-eğitim genellemeye yardım ediyor ama sorunu çözmüyor. ` +
+    "Önemli ödünleşim: kaynak değişince en iyi genelleyen DistilBERT, genel spam e-postalarını da en çok phishing sanan model; daha geniş bir 'şüpheli e-posta' kavramı öğreniyor. " +
+    "Ayrıca en emin kaçırılan phishing örneklerinin bir kısmı aslında etiket hatası (ör. Nigerian_Fraud içinde kostüm alışverişi e-postası) — veri setindeki gürültü. " +
     "Hata analizinin ayrıntısı results/error_analysis.md dosyasında: en emin yanlışlar, kaynak bazında recall ve yanlış alarm oranları, spam e-postalarına verilen yanlış alarm.");
 }
 
@@ -441,7 +444,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   const tk = [
     ["Veri kararı en kritik adım", "Spam'i phishing saymak ve kaynak ipuçları skorları şişiriyor; temizleme + grup bazlı bölme şart."],
     ["Aynı dağılımda ≈ %99", "Üç model de neredeyse kusursuz; bu, literatürdeki yüksek skorlarla uyumlu."],
-    ["Kaynak değişince düşüş", "Yeni phishing türünde recall belirgin düşüyor; gerçek dünyada güncel ve çeşitli veri gerekli."],
+    ["Kaynak değişince düşüş", "Yeni phishing türünde recall belirgin düşüyor. Ön-eğitimli DistilBERT en dayanıklısı ama yeterli değil; güncel ve çeşitli veri gerekli."],
   ];
   tk.forEach(([h, b], i) => {
     const y = 1.45 + i * 1.0;

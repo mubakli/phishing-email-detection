@@ -49,7 +49,9 @@ others. A model can score well by recognising the corpus instead of phishing. We
 
 ## Preprocessing (`src/preprocess.py`, identical in training and in the demo)
 1. Remove mailing-list subject tags (`[ILUG]`), MIME encoded-words, reply quote markers (`>`).
-2. HTML → plain text (static parsing with BeautifulSoup; nothing is rendered or fetched).
+2. HTML → plain text with a version-independent regex stripper (comments/script/style/head removed, tags dropped,
+   entities decoded); nothing is rendered or fetched. (BeautifulSoup was dropped: Python 3.13's `html.parser` crashed on
+   malformed character references in this corpus.)
 3. Lowercase; unify contractions/possessives (Enron/Ling are pre-tokenized: `enron ' s`, `do n't`).
 4. URLs → `<url>`, e-mail addresses → `<email>` (also the space-separated forms `http : / / www . x . com`).
 5. Digits → `0`; corpus names from `configs/data.yaml: mask_terms` → `<name>`.
