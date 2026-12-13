@@ -13,7 +13,7 @@ const exists = (p) => fs.existsSync(R(p));
 function readSummary() {
   const rows = {};
   if (!exists("results/summary.csv")) return rows;
-  const [head, ...lines] = fs.readFileSync(R("results/summary.csv"), "utf8").trim().split("\n");
+  const [head, ...lines] = fs.readFileSync(R("results/summary.csv"), "utf8").replace(/\r/g, "").trim().split("\n");
   const cols = head.split(",");
   for (const line of lines) {
     const v = line.split(",");
@@ -249,7 +249,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: y + 0.2, w: 0.22, h: 0.22, fill: { color: c.m.color }, line: { color: c.m.color } });
     text(s, c.m.name, { x: x + 0.52, y: y + 0.14, w: w - 0.6, h: 0.34, fontSize: 15, bold: true, fontFace: HEAD });
     text(s, c.role, { x: x + 0.2, y: y + 0.52, w: w - 0.4, h: 0.26, fontSize: 11, italic: true, color: MUTED });
-    text(s, c.arch.map((a, j) => ({ text: a, options: { bullet: true, breakLine: j < c.arch.length - 1 } })),
+    text(s, c.arch.map((a, j) => ({ text: a, options: { bullet: { indent: 12 }, breakLine: j < c.arch.length - 1 } })),
       { x: x + 0.2, y: y + 0.85, w: w - 0.35, h: 1.3, fontSize: 11, paraSpaceAfter: 3 });
     text(s, [{ text: "Neden: ", options: { bold: true, color: ORANGE } }, { text: c.why }], { x: x + 0.2, y: y + 2.2, w: w - 0.35, h: 0.95, fontSize: 11 });
   });
@@ -371,10 +371,17 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   if (auc.length) fnd.push(["Sıralama kısmen korunuyor", "ROC-AUC " + auc.map(([m, v]) => `${m.name.split(" ")[0]} ${v.toFixed(2).replace(".", ",")}`).join(", ") + " → sorun büyük ölçüde eşik/kalibrasyon kayması"]);
   const ce = best("xs_holdout_ceas", "fp");
   if (ce.length) fnd.push(["Görülmemiş meşru corpus (CEAS)", "yanlış alarm: " + ce.map(([m, v]) => `${m.name.split(" ")[0]} ${v}`).join(", ") + " / 2.568"]);
-  let spam = null;
+  // spam false alarms: share of generic spam predicted as phishing, per model
+  const spamPct = {};
   if (exists("results/spam_false_alarm.csv")) {
-    const [h, ...ls] = fs.readFileSync(R("results/spam_false_alarm.csv"), "utf8").trim().split("\n");
-    spam = { head: h.split(","), rows: ls.map((l) => l.split(",")) };
+    const [h, ...ls] = fs.readFileSync(R("results/spam_false_alarm.csv"), "utf8").replace(/\r/g, "").trim().split("\n");
+    const c = h.split(",");
+    for (const l of ls) {
+      const v = l.split(","), m = v[c.indexOf("model")];
+      spamPct[m] = spamPct[m] || { n: 0, k: 0 };
+      spamPct[m].n += Number(v[c.indexOf("n")]);
+      spamPct[m].k += Number(v[c.indexOf("predicted_phishing")]);
+    }
   }
   card(s, 6.25, 1.2, 3.25, 3.95);
   text(s, "Hata analizi", { x: 6.45, y: 1.3, w: 2.9, h: 0.3, fontSize: 15, bold: true, fontFace: HEAD });
@@ -383,7 +390,9 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     { text: b, options: { color: MUTED, fontSize: 10.5, breakLine: true } },
   ]);
   items.push({ text: "Spam'e yanlış alarm", options: { bold: true, breakLine: true } });
-  items.push({ text: spam ? "results/spam_false_alarm.csv — bkz. not" : "analiz bekleniyor", options: { color: MUTED, fontSize: 10.5 } });
+  const sp = avail.filter((m) => spamPct[m.key]);
+  items.push({ text: sp.length ? sp.map((m) => `${m.name.split(" ")[0]} ${pct(spamPct[m.key].k / spamPct[m.key].n)}`).join(", ") + " (3.000 spam örneği)" : "analiz bekleniyor",
+    options: { color: MUTED, fontSize: 10.5 } });
   text(s, items, { x: 6.45, y: 1.68, w: 2.95, h: 3.4, fontSize: 11.5, paraSpaceAfter: 2 });
   s.addNotes(
     "Kaynaklar arası testte bir phishing kaynağını eğitimden tamamen çıkarıp sadece testte kullandık. " +

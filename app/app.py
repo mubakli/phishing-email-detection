@@ -142,7 +142,7 @@ def predict(subject: str, body: str, eml_path: str | None, models: dict[str, Pre
     for run_name, model in scoring_models.items():
         probability = float(model.predict_proba([cleaned])[0])
         decision = "PHISHING" if probability >= model.threshold else "MEŞRU"
-        comparisons.append([MODEL_NAMES[run_name], probability, model.threshold, decision])
+        comparisons.append([MODEL_NAMES[run_name], round(probability, 3), round(model.threshold, 3), decision])
         bars[run_name] = {"PHISHING": probability}
 
     attention = []
@@ -181,8 +181,9 @@ def build_demo() -> gr.Blocks:
                 example_picker = gr.Dropdown(choices, label="Hazır örnekler", interactive=bool(choices))
                 subject = gr.Textbox(label="Konu")
                 body = gr.Textbox(label="E-posta metni", lines=9)
-                upload = gr.File(label=".eml dosyası (isteğe bağlı, en fazla 2 MB)", file_types=[".eml"])
-                gr.Markdown("Bir `.eml` dosyası yüklerseniz analizde dosyanın konusu ve metni kullanılır.")
+                with gr.Accordion(".eml dosyası yükle (isteğe bağlı)", open=False):
+                    upload = gr.File(label=".eml dosyası (en fazla 2 MB)", file_types=[".eml"])
+                    gr.Markdown("Bir `.eml` dosyası yüklerseniz analizde dosyanın konusu ve metni kullanılır.")
                 submit = gr.Button("Analiz et", variant="primary")
             with gr.Column(min_width=360):
                 comparison = gr.Dataframe(
@@ -202,10 +203,10 @@ def build_demo() -> gr.Blocks:
             )
         with gr.Accordion("Temizlenmiş model girdisi", open=False):
             cleaned = gr.Textbox(label="Temizlenmiş metin", lines=5, interactive=False, show_label=False)
-        with gr.Accordion("BiLSTM dikkat ağırlıkları", open=False, visible="bilstm" in models):
+        with gr.Accordion("BiLSTM dikkat ağırlıkları", open=True, visible="bilstm" in models):
             gr.Markdown("Renkler göreli dikkat ağırlığını gösterir. En yüksek ağırlık 1 olarak ölçeklenir.")
             attention = gr.HighlightedText(show_label=False, show_inline_category=False, interactive=False)
-        with gr.Accordion("TF-IDF + LR kelime katkıları", open=False, visible="tfidf_lr" in models):
+        with gr.Accordion("TF-IDF + LR kelime katkıları", open=True, visible="tfidf_lr" in models):
             gr.Markdown("Pozitif katkılar PHISHING olasılığını artırır, negatif katkılar azaltır.")
             contributions = gr.Dataframe(
                 value=[], headers=["Kelime veya kelime çifti", "Katsayı × TF-IDF"],
