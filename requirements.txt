@@ -1,4 +1,5 @@
 pandas
+tabulate
 pyarrow
 scikit-learn
 matplotlib
