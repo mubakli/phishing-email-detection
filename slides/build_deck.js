@@ -428,9 +428,10 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     text(s, b, { x: 6.85, y: y + 0.26, w: 2.7, h: 0.62, fontSize: 10.5, color: MUTED });
   });
   s.addNotes(
-    "Canlı demo akışı (yaklaşık 2 dakika): 1) Örneklerden PayPal phishing'ini seç → üç modelin olasılığı ve kararı. " +
-    "2) BiLSTM attention vurgusunda 'account, suspended, verify' gibi kelimeleri göster. 3) Meşru bir Enron e-postası → düşük olasılık. " +
-    "4) Genel spam örneği (replika saat) → model bunu phishing saymıyor mu? 5) Seyirciden ya da kendi yazdığın kısa bir phishing metni. " +
+    "Canlı demo akışı (yaklaşık 2-3 dakika, metinler app/demo_script.md dosyasında): 1) Örneklerden PayPal phishing'ini seç → üç model PHISHING. " +
+    "2) BiLSTM attention vurgusunda 'account, limited, update' gibi kelimeleri ve TF-IDF katkılarını göster. 3) Meşru bir Enron e-postası → üç model MEŞRU. " +
+    "4) Replika saat reklamı (genel spam) → üç model de MEŞRU: spam phishing değil. " +
+    "5) Türkçe phishing metni → eğitimde hiç Türkçe olmamasına rağmen sadece DistilBERT yakalıyor (0,97), TF-IDF ve BiLSTM kaçırıyor: ön-eğitimin genellemeye katkısı. " +
     "Yedek: demo çalışmazsa ekran kaydı videosu.");
 }
 
