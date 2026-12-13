@@ -49,11 +49,16 @@ def find_csv(raw: Path, name: str) -> Path:
 
 
 def verify_checksums(raw: Path, cfg: dict) -> None:
-    """Warn loudly if the downloaded CSVs differ from the version documented in DATASET_CARD.md."""
+    """Stop if the downloaded CSVs differ from the version documented in DATASET_CARD.md."""
+    bad = []
     for name, expected in cfg.get("sha256", {}).items():
         got = hashlib.sha256(find_csv(raw, name).read_bytes()).hexdigest()
         status = "ok" if got == expected else f"MISMATCH (got {got[:12]}..., expected {expected[:12]}...)"
-        print(f"checksum {name}.csv: {status}")
+        print(f"checksum {name}.csv: {status}", flush=True)
+        if got != expected:
+            bad.append(name)
+    if bad:
+        raise ValueError(f"Downloaded CSVs differ from dataset version 1: {bad}. Splits would not match.")
 
 
 def load_sources(raw: Path, cfg: dict) -> pd.DataFrame:

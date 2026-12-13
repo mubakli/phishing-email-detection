@@ -1,3 +1,14 @@
--r requirements.txt
+# Colab training environment. Standalone on purpose: it does NOT include requirements.txt (gradio is
+# only needed for the local demo and its huggingface-hub pin conflicts with Colab's preinstalled stack).
+# torch / transformers / pandas / numpy / scikit-learn are preinstalled on Colab and are kept as they are.
+pandas
+tabulate
+pyarrow
+scikit-learn
+matplotlib
+pyyaml
+datasketch>=2.0,<3
+kagglehub
+joblib
 torch>=2.4
-transformers>=4.46,<5
+transformers>=4.46

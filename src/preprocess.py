@@ -83,8 +83,8 @@ def html_to_text(text: str) -> str:
 
 def clean_text(subject: str | None, body: str | None) -> str:
     """Return the canonical model input for one e-mail (subject + body)."""
-    subject = "" if subject is None or subject != subject else str(subject)  # handles NaN
-    body = "" if body is None or body != body else str(body)
+    subject = subject if isinstance(subject, str) else ""  # None / NaN / pd.NA -> ""
+    body = body if isinstance(body, str) else ""
     subject = _LIST_TAG.sub(" ", subject)
     text = f"{subject}\n{body}"[:MAX_CHARS]
     text = _MIME_WORD.sub(" ", text)

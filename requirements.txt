@@ -4,7 +4,7 @@ pyarrow
 scikit-learn
 matplotlib
 pyyaml
-datasketch
+datasketch>=2.0,<3
 beautifulsoup4
 kagglehub
 joblib
