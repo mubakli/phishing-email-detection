@@ -62,9 +62,16 @@ python app/app.py
 `prepare_data.py` is deterministic: the Colab notebook regenerates the splits and asserts they are
 identical to the committed `data/splits/*_ids.txt`, so every model is trained and tested on the same rows.
 Model weights are not committed (size); they are produced by the commands above.
-The demo always loads TF-IDF + LR; BiLSTM and DistilBERT are added automatically when `torch` (and
-`transformers`) are installed and `models/bilstm/`, `models/distilbert/` exist (unzip the Colab export
-`phishing_training.zip` into the repo root): `pip install torch transformers`.
+### Run the demo with the trained models (no training needed)
+The trained weights are published as release assets
+([v1.0](https://github.com/mubakli/phishing-email-detection/releases/tag/v1.0)), checksums verified on download:
+```bash
+pip install -r requirements.txt torch transformers   # torch/transformers only needed for BiLSTM + DistilBERT
+python scripts/download_models.py                    # -> models/tfidf_lr, models/bilstm, models/distilbert
+python app/app.py                                    # http://127.0.0.1:7860
+```
+For a private repo the script falls back to the GitHub CLI (`gh auth login`). The demo loads every model it finds;
+without `torch` it runs with TF-IDF + LR only.
 
 ## Main results (test set)
 | Model | Precision | Recall | F1 | PR-AUC | Recall, Nazario→Nigerian | Spam flagged as phishing |

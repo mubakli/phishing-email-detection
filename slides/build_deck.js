@@ -105,14 +105,14 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     "Çıktı: olasılık + doğrulama setinde seçilmiş eşik ile karar, canlı demo.",
     { x: 0.5, y: 1.95, w: 5.0, h: 0.9, fontSize: 13, color: WHITE });
 
-  // group table (names are filled in at the end)
+  // group table
   const rows = [
     [{ text: "Ad Soyad", options: { bold: true } }, { text: "Öğrenci No", options: { bold: true } }, { text: "Görev", options: { bold: true } }],
-    ["[Ad Soyad 1]", "[No]", "Veri hazırlama, sızıntı analizi"],
-    ["[Ad Soyad 2]", "[No]", "Model eğitimi, deneyler"],
-    ["[Ad Soyad 3]", "[No]", "Demo, sunum, dokümantasyon"],
+    ["Muhammet Burak ASARCIKLI", "23120205038", "Veri hazırlama, sızıntı analizi"],
+    ["Kerem Yılmaz", "23120205035", "Model eğitimi, deneyler"],
+    ["Salih Kerim Aslan", "23120205009", "Demo, sunum, dokümantasyon"],
   ];
-  s.addTable(rows, { x: 0.5, y: 3.0, w: 5.0, colW: [1.7, 1.0, 2.3], fontFace: BODY, fontSize: 11, color: WHITE,
+  s.addTable(rows, { x: 0.4, y: 3.0, w: 5.45, colW: [2.15, 1.05, 2.25], fontFace: BODY, fontSize: 10.5, color: WHITE,
     border: { type: "solid", pt: 0.5, color: "3A4A6B" }, fill: { color: "1D2C50" }, rowH: 0.36, margin: 0.06 });
 
   const stats = [
