@@ -1,0 +1,19 @@
+run_name: xs_holdout_ceas_tfidf_lr
+model: tfidf_lr
+seed: 42
+data_dir: data
+train_exclude_sources:
+- CEAS_08
+test_sources:
+- CEAS_08
+- Nazario
+- Nigerian_Fraud
+ngram_range:
+- 1
+- 2
+max_features: 50000
+sublinear_tf: true
+c_values:
+- 0.1
+- 1
+- 10

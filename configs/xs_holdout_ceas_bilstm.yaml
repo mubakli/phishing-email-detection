@@ -1,0 +1,22 @@
+run_name: xs_holdout_ceas_bilstm
+model: bilstm
+seed: 42
+data_dir: data
+train_exclude_sources:
+- CEAS_08
+test_sources:
+- CEAS_08
+- Nazario
+- Nigerian_Fraud
+min_freq: 2
+max_vocab: 30000
+embedding_dim: 128
+hidden_size: 128
+num_layers: 2
+dropout: 0.3
+learning_rate: 0.001
+max_len: 400
+head_len: 300
+epochs: 8
+patience: 2
+batch_size: 64

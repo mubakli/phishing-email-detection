@@ -1,0 +1,15 @@
+run_name: tfidf_lr
+model: tfidf_lr
+seed: 42
+data_dir: data
+train_exclude_sources: []
+test_sources: null
+ngram_range:
+- 1
+- 2
+max_features: 50000
+sublinear_tf: true
+c_values:
+- 0.1
+- 1
+- 10

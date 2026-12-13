@@ -1,0 +1,17 @@
+run_name: xs_train_nazario_tfidf_lr
+model: tfidf_lr
+seed: 42
+data_dir: data
+train_exclude_sources:
+- Nigerian_Fraud
+test_sources:
+- Nigerian_Fraud
+ngram_range:
+- 1
+- 2
+max_features: 50000
+sublinear_tf: true
+c_values:
+- 0.1
+- 1
+- 10

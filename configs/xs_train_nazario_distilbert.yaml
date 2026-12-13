@@ -1,0 +1,16 @@
+run_name: xs_train_nazario_distilbert
+model: distilbert
+seed: 42
+data_dir: data
+train_exclude_sources:
+- Nigerian_Fraud
+test_sources:
+- Nigerian_Fraud
+pretrained_model: distilbert-base-uncased
+max_len: 256
+learning_rate: 2.0e-05
+weight_decay: 0.01
+warmup_fraction: 0.1
+epochs: 3
+batch_size: 32
+fp16: true

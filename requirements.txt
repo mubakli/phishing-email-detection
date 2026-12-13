@@ -1,0 +1,12 @@
+pandas
+pyarrow
+scikit-learn
+matplotlib
+pyyaml
+datasketch
+beautifulsoup4
+kagglehub
+joblib
+gradio
+
+# Optional neural dependencies: torch and transformers (see requirements-colab.txt).

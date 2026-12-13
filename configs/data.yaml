@@ -1,0 +1,38 @@
+# Data preparation config (read by scripts/prepare_data.py and src/preprocess.py)
+kaggle_dataset: naserabdullahalam/phishing-email-dataset
+kaggle_version: 1
+seed: 42
+split: {train: 0.70, val: 0.15, test: 0.15}
+
+# Label mapping (verified by reading samples; see DATASET_CARD.md):
+#   positive sources: every row is phishing / advance-fee fraud
+#   ham sources: label 0 rows are legitimate; label 1 rows are GENERIC SPAM -> excluded (spam_holdout)
+positive_sources: [Nazario, Nigerian_Fraud]
+ham_sources: [Enron, Ling, CEAS_08, SpamAssasin]
+
+# Near-duplicate detection (MinHash LSH on word 5-shingles)
+near_dup: {threshold: 0.9, num_perm: 64, shingle: 5}
+min_tokens: 5   # drop near-empty e-mails after cleaning
+
+# Corpus-specific names that reveal the source corpus rather than phishing behaviour.
+# Replaced by "<name>" in every text. Found by scripts/leakage_probe.py (see data/reports/leakage_probe.md).
+mask_terms:
+  # Nazario: the corpus owner's own mailbox appears in most phishing mails
+  - jose@monkey.org
+  - monkey.org
+  - jose
+  - monkey
+  # Enron: company / internal domain names
+  - enron
+  - enronxgate
+  - ect
+  - hou
+  # mailing-list names that identify a corpus (topic words are NOT masked)
+  - ilug
+  - zzzzteana
+  - exmh
+  - freshrpms
+  - spamassassin
+  - linguist
+  - uai
+  - utf

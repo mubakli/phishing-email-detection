@@ -1,0 +1,20 @@
+run_name: xs_train_nigerian_bilstm
+model: bilstm
+seed: 42
+data_dir: data
+train_exclude_sources:
+- Nazario
+test_sources:
+- Nazario
+min_freq: 2
+max_vocab: 30000
+embedding_dim: 128
+hidden_size: 128
+num_layers: 2
+dropout: 0.3
+learning_rate: 0.001
+max_len: 400
+head_len: 300
+epochs: 8
+patience: 2
+batch_size: 64
