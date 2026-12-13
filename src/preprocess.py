@@ -45,16 +45,40 @@ def _mask_terms() -> re.Pattern | None:
     return re.compile(r"\b(?:" + "|".join(re.escape(t.lower()) for t in terms) + r")\b")
 
 
+_HTML_DROP = re.compile(r"<!--.*?-->|<(script|style|head)\b[^>]*>.*?</\1\s*>", re.I | re.S)
+_HTML_TAG = re.compile(r"</?[a-z!][^<>]{0,2000}>", re.I)
+_ENTITY = re.compile(r"&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]{2,8}));?", re.I)
+_NAMED = {"nbsp": " ", "amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'",
+          "copy": "©", "reg": "®", "euro": "€", "pound": "£", "hellip": "...", "mdash": "-", "ndash": "-"}
+
+
+def _entity(m: re.Match) -> str:
+    dec, hexa, name = m.groups()
+    try:
+        if dec is not None:
+            code = int(dec)
+        elif hexa is not None:
+            code = int(hexa, 16)
+        else:
+            return _NAMED.get(name.lower(), m.group(0))
+        return chr(code) if 0 < code < 0x110000 and not 0xD800 <= code <= 0xDFFF else " "
+    except ValueError:
+        return " "
+
+
 def html_to_text(text: str) -> str:
-    """Static HTML -> text (never renders, never fetches anything)."""
+    """Static HTML -> text (never renders, never fetches anything).
+
+    Implemented with plain regular expressions instead of an HTML parser on purpose: the output must
+    be byte-identical on every Python version (Colab runs 3.13, the stdlib parser changed between
+    versions and crashed on malformed character references in the spam corpora), because the cleaned
+    text determines duplicate groups and therefore the committed train/val/test split.
+    """
     if not _HTML_HINT.search(text):
         return text
-    from bs4 import BeautifulSoup
-    import warnings
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        return BeautifulSoup(text, "html.parser").get_text(" ")
+    text = _HTML_DROP.sub(" ", text)
+    text = _HTML_TAG.sub(" ", text)
+    return _ENTITY.sub(_entity, text)
 
 
 def clean_text(subject: str | None, body: str | None) -> str:
