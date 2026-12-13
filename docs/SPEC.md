@@ -52,7 +52,7 @@ Test set is never used for any choice. Plots: matplotlib, dpi 150, readable font
 |---|---|---|
 | tfidf_lr | TF-IDF(1–2 gram, max 50k, sublinear) + LogisticRegression(class_weight=balanced), C∈{0.1,1,10} on val PR-AUC | local |
 | bilstm | from scratch: word vocab (min_freq 2, max 30k), emb 128, 2-layer BiLSTM 128, attention pooling, dropout 0.3, BCEWithLogits(pos_weight), Adam 1e-3, max_len 400 (head 300 + tail 100 tokens), 8 epochs, early stop on val PR-AUC | Colab |
-| distilbert | `distilbert-base-uncased`, max_len 256 head+tail (128+128 tokens), AdamW 2e-5, wd 0.01, 10% warmup, 3 epochs, batch 32, fp16, best epoch by val PR-AUC | Colab |
+| distilbert | `distilbert-base-uncased`, max_len 256 = [CLS] + 127 head + 127 tail tokens + [SEP], AdamW 2e-5, wd 0.01, 10% warmup, 3 epochs, batch 32, fp16, best epoch by val PR-AUC | Colab |
 
 ## Repo layout
 `src/` library code, `scripts/` CLIs (`python scripts/train_x.py --config configs/x.yaml`), `app/app.py` Gradio,
