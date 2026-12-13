@@ -1,0 +1,50 @@
+[
+  {
+    "subject": "Your PayPal account has been suspended Case ID 364-186-4896",
+    "body": "Your Account Will Be Limited Update Your Account Information Hello PayPal User,Your account acces has been suspended !  You have received this email for security reasons. We will ask you to confirm your information to access again to your account. Click the button below and follow the steps to confirm you account. Confirm your account Thanks, PayPal  All rights reserved.PayPal",
+    "source": "Nazario",
+    "label": 1
+  },
+  {
+    "subject": "Your Mailbox Will Be Suspended!",
+    "body": "Your Mailbox Will Be Suspended!   A termination request was received from your mailbox account, your mailbox will be terminated after 24 hours.  If you did not make this request, click CANCEL REQUEST[1] and reconfirm your ID. Team Security Copyright © 2016 All rights reserved.   ________________________________________________________________ Please do not reply to this message. Mail sent to this address cannot be answered. Links: ------ [1] https://example.com/ Your Mailbox Will Be Suspended! A termination request was received from your mailbox account, your mailbox will be terminated after 24 hours.  If you did not make this request, click CANCEL REQUEST and reconfirm your ID. Team Security Copyright © 2016 All rights reserved. ________________________________________________________________ Please do not reply to this message. Mail sent to this address cannot be answered.",
+    "source": "Nazario",
+    "label": 1
+  },
+  {
+    "subject": "2 new files sent via We-Transfer for user@example.com",
+    "body": "Files sent to user@example.com 2 items, 17.96 MB in total ・ Expires on 4 November, 2021 Get your files   Download link https://example.com/ 2 items     To make sure our emails arrive, please add user@example.com  to your contacts. About WeTransfer     ・    Help   ・     Legal   ・    Report this transfer as spam",
+    "source": "Nazario",
+    "label": 1
+  },
+  {
+    "subject": "INVESTMENT PROPOSAL",
+    "body": "FROM: Dr. Wilson Itam\nEMAIL: user@example.com\n\n\n\nDear Sir,\n\nI am an administrative staff of the Federal Ministry of Petroleum Resource Abuja, Nigeria, and I represent a group that is interested in engaging your services as Manager for investment purpose,of a large volume of fund.\n\nIf this proposal is acceptable to you, please get back to me through the above email or fax number to enable me give you more details and work out a remuneration for your participation in the transactio,and also let know how i came to select you for this purpose.\n\n\nI await your urgent response.\n\n\nSincerely Yours,\n\nDr. Wilson Itam.",
+    "source": "Nigerian_Fraud",
+    "label": 1
+  },
+  {
+    "subject": "Please get back to me as soon as possible.",
+    "body": "Goodday,\n\nIt's been so difficult getting across to you, I do hope you will contact me as soon as you read this \nmail for a very urgent matter. Please it is absolutely necessary that you get back to me immediately.\n\nIn brief, I am financial adviser to a private security firm in Bangkok, Thailand. Lately my department\ndiscovered fund deposited by a Mr. Saeed Bin Khadir, an Iraqi national. The fund was deposited since\nApril 2003, and till this moment Mr. Saeed has not been located. Our extensive inquiry shows that he\nmay have been one of those killed in Iraqi by bomb. All efforts to locate a family member or next of kin\nresulted in nothing. At long last, I and my immediate boss decided to look for honest individual who \ncould be fronted as Mr. Saeed's business partner so that we could move the fund to the third country, for \ninvestment purposes. \n\nI will provide you with the rest of the details if you indicate your interest in helping us out, you will\nbe rewarded accordingly.\n \nPlease get back to me on this email: \nuser@example.com\nuser@example.com\n\n\nM. Bornwick",
+    "source": "Nigerian_Fraud",
+    "label": 1
+  },
+  {
+    "subject": "re : distribution list",
+    "body": "getting added to global distribution lists is now an erequest under applications - > global messaging . please look at the erequest system and if you need help please give us a call .\r\n- - - - - original message - - - - -\r\nfrom : lokay , michelle\r\nsent : wednesday , february 20 , 2002 9 : 59 am\r\nto : rosenbohm , tara\r\nsubject : distribution list\r\nplease add me to the \" dl - ga - all _ domestic \" distribution list . thanks .",
+    "source": "Enron",
+    "label": 0
+  },
+  {
+    "subject": "hpsg slash",
+    "body": "could someone please clarify and exemplify the function ( and definition ) of the slash ( \" / \" ) in hpsg ( head driven grammar ) . many thnaks . michal ephratt ( user@example.com )",
+    "source": "Ling",
+    "label": 0
+  },
+  {
+    "subject": "Spring Big Sale...FANTASTIC Replica watches...Save 15% ...",
+    "body": "Looking for Tag Heur replica? Visit Replica Classics \n\nIf you want a decent watch, get a replica approach. ...   \n\nsave 90% on watches! visit replica store\n\nhttps://example.com/",
+    "source": "CEAS_08",
+    "label": null
+  }
+]
