@@ -2,6 +2,14 @@
 kaggle_dataset: naserabdullahalam/phishing-email-dataset
 kaggle_version: 1
 seed: 42
+# SHA-256 of the per-source CSVs of version 1 (checked by prepare_data.py)
+sha256:
+  CEAS_08: 22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074
+  Enron: 99933d3233510cf5dc2ee7768ddc609425cb8002bf5d7691d9a7157ffa5fd318
+  Ling: c133792260f18b251e9377b9cb31bef226322af6dc0d79841f61c67489929eca
+  Nazario: b8fbc4158fbdfaff1ed98584c43d72e283c6352d7ade4d457d34c1d79488d184
+  Nigerian_Fraud: f5d6930763cae6feeae6484131c79655a7440abbb97d6f51eab757aea4e6ab4b
+  SpamAssasin: 3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e
 split: {train: 0.70, val: 0.15, test: 0.15}
 
 # Label mapping (verified by reading samples; see DATASET_CARD.md):

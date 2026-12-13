@@ -35,13 +35,31 @@ def get_raw_dir(cfg: dict, raw_dir: str | None) -> Path:
         return Path(raw_dir)
     import kagglehub
 
-    return Path(kagglehub.dataset_download(f"{cfg['kaggle_dataset']}/versions/{cfg['kaggle_version']}"))
+    handle = f"{cfg['kaggle_dataset']}/versions/{cfg['kaggle_version']}"
+    return Path(kagglehub.dataset_download(handle, force_download=True))
+
+
+def find_csv(raw: Path, name: str) -> Path:
+    """Locate <name>.csv in the raw folder (some mirrors/caches nest the files one level deeper)."""
+    hits = sorted(raw.rglob(f"{name}.csv"))
+    if not hits:
+        listing = "\n".join(str(p) for p in sorted(raw.rglob("*"))[:50])
+        raise FileNotFoundError(f"{name}.csv not found under {raw}. Contents:\n{listing}")
+    return hits[0]
+
+
+def verify_checksums(raw: Path, cfg: dict) -> None:
+    """Warn loudly if the downloaded CSVs differ from the version documented in DATASET_CARD.md."""
+    for name, expected in cfg.get("sha256", {}).items():
+        got = hashlib.sha256(find_csv(raw, name).read_bytes()).hexdigest()
+        status = "ok" if got == expected else f"MISMATCH (got {got[:12]}..., expected {expected[:12]}...)"
+        print(f"checksum {name}.csv: {status}")
 
 
 def load_sources(raw: Path, cfg: dict) -> pd.DataFrame:
     frames = []
     for src in cfg["positive_sources"] + cfg["ham_sources"]:
-        df = pd.read_csv(raw / f"{src}.csv")
+        df = pd.read_csv(find_csv(raw, src))
         df["raw_index"] = np.arange(len(df))
         df["source"] = src
         # Enron.csv has a few malformed rows whose "label" is a text fragment -> drop them
@@ -108,6 +126,8 @@ def main() -> None:
     args = ap.parse_args()
     cfg = yaml.safe_load((ROOT / args.config).read_text())
     raw = get_raw_dir(cfg, args.raw_dir)
+    print(f"raw data: {raw}")
+    verify_checksums(raw, cfg)
     out_dir, split_dir, rep_dir = ROOT / "data/processed", ROOT / "data/splits", ROOT / "data/reports"
     for d in (out_dir, split_dir, rep_dir):
         d.mkdir(parents=True, exist_ok=True)
