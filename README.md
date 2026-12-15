@@ -62,6 +62,13 @@ python scripts/error_analysis.py
 python app/app.py
 ```
 
+Tests (also run by GitHub Actions on every push and pull request, Python 3.11 and 3.13):
+
+```bash
+pip install pytest
+python -m pytest -q
+```
+
 `prepare_data.py` is deterministic: the Colab notebook regenerates the splits and asserts they are
 identical to the committed `data/splits/*_ids.txt`, so every model is trained and tested on the same rows.
 Model weights are not committed (size); they are produced by the commands above.
