@@ -1,5 +1,7 @@
 # Phishing E-posta Tespiti — Model Phishing'i mi Öğreniyor, Veri Setini mi?
 
+🇬🇧 [English version / İngilizce sürüm](README.md)
+
 Derin Öğrenme dersi dönem projesi. **TR:** E-posta metninden phishing/dolandırıcılık tespiti; klasik
 TF-IDF+LR, sıfırdan eğitilen BiLSTM+Attention ve ince ayarlı DistilBERT karşılaştırması, kaynaklar arası
 genelleme analizi ve canlı Gradio demosu.

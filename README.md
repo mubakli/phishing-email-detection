@@ -1,5 +1,7 @@
 # Phishing E-mail Detection — Does the Model Learn Phishing or the Dataset?
 
+🇹🇷 [Türkçe sürüm / Turkish version](README_TR.md)
+
 Deep Learning course term project. **TR:** E-posta metninden phishing/dolandırıcılık tespiti; klasik
 TF-IDF+LR, sıfırdan eğitilen BiLSTM+Attention ve ince ayarlı DistilBERT karşılaştırması, kaynaklar arası
 genelleme analizi ve canlı Gradio demosu.
