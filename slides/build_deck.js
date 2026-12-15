@@ -164,6 +164,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   s.addNotes(
     "Kaggle setinde label 1 'spam (phishing)' olarak tanımlanıyor ama 4 corpus'ta 1 aslında genel reklam spam'i. " +
     "Örnekleri okuyarak doğruladık: Nazario ve Nigerian satırlarının tamamı 1. Biz spam'i phishing saymadık. " +
+    "Eğitim bölümünde 29.978 e-posta var. Bunların 3.346’sı phishing veya dolandırıcılık etiketli. " +
     "Bunun sonucu: tüm pozitifler 2 kaynaktan, tüm negatifler 4 başka kaynaktan geliyor — kaynak etiketle birebir örtüşüyor. " +
     "Bu yüzden biçimleri birleştirdik, corpus'a özgü isimleri maskeledik, yakın kopyaları aynı bölmede tuttuk. " +
     "Sınıf oranı 1:8 olduğu için doğruluk yerine PR-AUC, precision, recall ve F1 raporluyoruz.");
@@ -305,8 +306,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
 // =====================================================================
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
-  const allHigh = avail.every((m) => S[m.key].f1 > 0.95);
-  frame(s, "4 · Elde edilen sonuçlar — aynı dağılım", allHigh ? "Aynı dağılımda tüm modeller ≈ %99" : "Aynı dağılımda test sonuçları");
+  frame(s, "4 · Elde edilen sonuçlar — aynı dağılım", "Aynı kaynaklardan ayrılan test seti");
   const metrics = [["precision", "Precision"], ["recall", "Recall"], ["f1", "F1"], ["pr_auc", "PR-AUC"]];
   const data = avail.map((m) => ({ name: m.name, labels: metrics.map((x) => x[1]), values: metrics.map((x) => Number(S[m.key][x[0]].toFixed(3))) }));
   const minV = Math.min(...data.flatMap((d) => d.values));
@@ -332,7 +332,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   }
   card(s, 0.5, 4.4, 5.3, 0.75, "FFF1E9");
   text(s, [{ text: "Ama: ", options: { bold: true, color: ORANGE } },
-    { text: "basit TF-IDF bile ≈ %99. Bu skorun ne kadarı phishing bilgisi, ne kadarı kaynak ipucu? → kaynaklar arası test." }],
+    { text: `F1 skorları yakın (TF-IDF ${fmt("tfidf_lr", "f1")}, DistilBERT ${fmt("distilbert", "f1")}). Model kaynak ipuçlarını öğrenmiş olabilir mi?` }],
   { x: 0.7, y: 4.5, w: 5.0, h: 0.6, fontSize: 12 });
   s.addNotes(
     "Rastgele ama grup bazlı bölünmüş test setinde sonuçlar. " +
@@ -365,12 +365,11 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   const best = (xs, metric) => avail.map((m) => [m, have(`${xs}_${m.key}`) ? S[`${xs}_${m.key}`][metric] : null]).filter((v) => v[1] !== null);
   const fnd = [];
   const nz = best("xs_train_nazario", "recall"), ng = best("xs_train_nigerian", "recall");
-  if (nz.length) fnd.push(["Nazario → Nigerian", "recall " + nz.map(([m, v]) => `${m.name.split(" ")[0]} ${v.toFixed(2).replace(".", ",")}`).join(", ")]);
-  if (ng.length) fnd.push(["Nigerian → Nazario", "recall " + ng.map(([m, v]) => `${m.name.split(" ")[0]} ${v.toFixed(2).replace(".", ",")}`).join(", ")]);
+  if (nz.length) fnd.push(["Nazario → Nigerian", "Recall · " + nz.map(([m, v]) => `${m.name.split(" ")[0]} ${pct(v)}`).join(", ")]);
+  if (ng.length) fnd.push(["Nigerian → Nazario", "Recall · " + ng.map(([m, v]) => `${m.name.split(" ")[0]} ${pct(v)}`).join(", ")]);
   const auc = best("xs_train_nazario", "roc_auc");
   if (auc.length) fnd.push(["Sıralama kısmen korunuyor", "ROC-AUC " + auc.map(([m, v]) => `${m.name.split(" ")[0]} ${v.toFixed(2).replace(".", ",")}`).join(", ") + " → sorun büyük ölçüde eşik/kalibrasyon kayması"]);
-  const ce = best("xs_holdout_ceas", "fp");
-  if (ce.length) fnd.push(["Görülmemiş meşru corpus (CEAS)", "yanlış alarm: " + ce.map(([m, v]) => `${m.name.split(" ")[0]} ${v}`).join(", ") + " / 2.568"]);
+  fnd.push(["Etiket hataları", "Bazı phishing etiketli e-postalar alışveriş veya reklam içeriyor."]);
   // spam false alarms: share of generic spam predicted as phishing, per model
   const spamPct = {};
   if (exists("results/spam_false_alarm.csv")) {
@@ -398,7 +397,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     "Kaynaklar arası testte bir phishing kaynağını eğitimden tamamen çıkarıp sadece testte kullandık. " +
     "Sonuç: aynı dağılımdaki ≈%98 recall, kaynak değişince dramatik düşüyor. ROC-AUC'nin görece yüksek kalması, modellerin sıralamayı kısmen koruduğunu ama " +
     "doğrulama setinde seçilen eşiğin yeni kaynağa taşınamadığını gösteriyor. Bu, literatürdeki %99 skorların büyük kısmının kaynak ipucu olabileceğini destekliyor. " +
-    `Modeller arasında en dayanıklısı ön-eğitimli DistilBERT: Nazario ile eğitilip Nigerian üzerinde test edildiğinde PR-AUC ${fmt("xs_train_nazario_distilbert", "pr_auc")}, TF-IDF ${fmt("xs_train_nazario_tfidf_lr", "pr_auc")}, BiLSTM ${fmt("xs_train_nazario_bilstm", "pr_auc")}. Geniş metin üzerinde ön-eğitim genellemeye yardım ediyor ama sorunu çözmüyor. ` +
+    `DistilBERT iki yönde de PR-AUC’de önde. Nazario ile eğitilip Nigerian üzerinde test edildiğinde PR-AUC ${fmt("xs_train_nazario_distilbert", "pr_auc")}, TF-IDF ${fmt("xs_train_nazario_tfidf_lr", "pr_auc")}, BiLSTM ${fmt("xs_train_nazario_bilstm", "pr_auc")}. ` +
     "Önemli ödünleşim: kaynak değişince en iyi genelleyen DistilBERT, genel spam e-postalarını da en çok phishing sanan model; daha geniş bir 'şüpheli e-posta' kavramı öğreniyor. " +
     "Ayrıca en emin kaçırılan phishing örneklerinin bir kısmı aslında etiket hatası (ör. Nigerian_Fraud içinde kostüm alışverişi e-postası) — veri setindeki gürültü. " +
     "Hata analizinin ayrıntısı results/error_analysis.md dosyasında: en emin yanlışlar, kaynak bazında recall ve yanlış alarm oranları, spam e-postalarına verilen yanlış alarm.");
@@ -431,7 +430,7 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     "Canlı demo akışı (yaklaşık 2-3 dakika, metinler app/demo_script.md dosyasında): 1) Örneklerden PayPal phishing'ini seç → üç model PHISHING. " +
     "2) BiLSTM attention vurgusunda 'account, limited, update' gibi kelimeleri ve TF-IDF katkılarını göster. 3) Meşru bir Enron e-postası → üç model MEŞRU. " +
     "4) Replika saat reklamı (genel spam) → üç model de MEŞRU: spam phishing değil. " +
-    "5) Türkçe phishing metni → eğitimde hiç Türkçe olmamasına rağmen sadece DistilBERT yakalıyor (0,97), TF-IDF ve BiLSTM kaçırıyor: ön-eğitimin genellemeye katkısı. " +
+    "5) Türkçe phishing örneğini sadece DistilBERT yakalıyor. 0,97 bu tek e-postanın model skoru. Türkçe performansını ölçmek için ayrı bir etiketli test seti gerekir. " +
     "Yedek: demo çalışmazsa ekran kaydı videosu.");
 }
 
@@ -441,11 +440,11 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
 (async () => {
   const s = pres.addSlide({ masterName: "DARK" });
   text(s, "5 · DEMO / UYGULAMA — SONUÇ", { x: 0.5, y: 0.3, w: 9, h: 0.3, fontSize: 11, bold: true, color: ORANGE, charSpacing: 1 });
-  s.addText("Sonuç: yüksek skor ≠ genelleme", { x: 0.5, y: 0.6, w: 9, h: 0.6, fontFace: HEAD, fontSize: 28, bold: true, color: WHITE, margin: 0, isTextBox: true });
+  s.addText("Sonuç ve veri eksikleri", { x: 0.5, y: 0.6, w: 9, h: 0.6, fontFace: HEAD, fontSize: 28, bold: true, color: WHITE, margin: 0, isTextBox: true });
   const tk = [
-    ["Veri kararı en kritik adım", "Spam'i phishing saymak ve kaynak ipuçları skorları şişiriyor; temizleme + grup bazlı bölme şart."],
-    ["Aynı dağılımda ≈ %99", "Üç model de neredeyse kusursuz; bu, literatürdeki yüksek skorlarla uyumlu."],
-    ["Kaynak değişince düşüş", "Yeni phishing türünde recall belirgin düşüyor. Ön-eğitimli DistilBERT en dayanıklısı ama yeterli değil; güncel ve çeşitli veri gerekli."],
+    ["Kaynak değişince yakalama oranı düşüyor", "DistilBERT aynı kaynaklardan ayrılan testte 0,987 F1 aldı. Görülmemiş phishing kaynağında recall yaklaşık %22."],
+    ["Güncel ve çok dilli veri gerekiyor", "Phishing iki İngilizce kaynaktan geliyor. Güncel örnekler ve ayrı bir Türkçe test seti gerekiyor."],
+    ["Spam ve etiket kalitesi", "Sıradan spam eğitim dışında. Gerçek kullanım için spam’i değerlendirmeye katmak ve şüpheli etiketleri doğrulamak gerekiyor."],
   ];
   tk.forEach(([h, b], i) => {
     const y = 1.45 + i * 1.0;
@@ -453,11 +452,6 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
     text(s, h, { x: 0.98, y: y - 0.03, w: 5.4, h: 0.3, fontSize: 15, bold: true, color: WHITE });
     text(s, b, { x: 0.98, y: y + 0.28, w: 5.4, h: 0.6, fontSize: 11.5, color: "CADCFC" });
   });
-  text(s, [{ text: "Sınırlılıklar: ", options: { bold: true, color: ORANGE } },
-    { text: "sadece İngilizce, eski corpus'lar, başlık/URL itibarı yok. ", options: { color: "CADCFC" } },
-    { text: "Gelecek: ", options: { bold: true, color: ORANGE } },
-    { text: "güncel phishing (ör. phishing_pot), LLM üretimi e-postalar, kalibrasyon ve alan uyarlaması.", options: { color: "CADCFC" } }],
-  { x: 0.5, y: 4.5, w: 6.0, h: 0.75, fontSize: 11 });
   const repo = "https://github.com/mubakli/phishing-email-detection";
   const qr = await QRCode.toDataURL(repo, { margin: 1, width: 600, color: { dark: "14213DFF", light: "FFFFFFFF" } });
   card(s, 6.95, 1.45, 2.55, 3.55, WHITE);
@@ -466,9 +460,10 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   text(s, "python app/app.py", { x: 7.05, y: 4.3, w: 2.35, h: 0.3, fontSize: 11, bold: true, color: NAVY, align: "center", fontFace: "Courier New" });
   text(s, "Kod · veri kartı · rapor · sonuçlar", { x: 7.05, y: 4.6, w: 2.35, h: 0.3, fontSize: 9.5, color: MUTED, align: "center" });
   s.addNotes(
-    "Üç ana çıkarım. Birincisi veri kararı: spam'i ayırmak ve kaynak ipuçlarını temizlemek, model seçiminden daha büyük etki yapıyor. " +
-    "İkincisi aynı dağılımda üç model de ≈%99. Üçüncüsü kaynak değişince performans düşüyor; bu yüzden gerçek kullanımda güncel ve çeşitli veriyle " +
-    "eğitim ve kalibrasyon gerekli. Kodun tamamı, veri kartı, teknik rapor ve tüm sonuçlar GitHub'da; QR kodla erişilebilir. Sorulara hazırız.");
+    "DistilBERT’in aynı kaynaklardan ayrılan testte F1 skoru %98,7. Eğitim dışında bırakılan phishing kaynağında yakalama oranı yaklaşık %22. " +
+    "Önceliğimiz farklı ve güncel kaynaklardan doğrulanmış phishing ve meşru e-postalar toplamak. Eğitim verimiz İngilizce ve derlemlerin önemli bölümü eski. " +
+    "Türkçe için ayrı bir test seti hazırlamak, sıradan spam örneklerini değerlendirmeye katmak ve şüpheli etiketleri doğrulamak gerekiyor. " +
+    "Kod, veri kartı, teknik rapor ve eğitilmiş modeller GitHub’da. QR kodla ulaşabilirsiniz.");
   const out = path.join(__dirname, "phishing_detection.pptx");
   await pres.writeFile({ fileName: out });
   // drop ZIP folder entries (cloud services sometimes refuse decks that contain them)

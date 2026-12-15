@@ -44,6 +44,9 @@ Demo metinleri: `app/demo_script.md`. Olası sorular: `reports/qa_hazirlik.md`.
 > Sonuçta **42.829 e-posta, 4.781 phishing, yani 1'e 8 dengesiz** bir veri seti. Bu dengesizlik yüzünden
 > doğruluk yerine precision, recall, F1 ve PR-AUC raporluyoruz. Veriyi %70-15-15 böldük ve bölme dosyalarını
 > GitHub'a koyduk; herkes aynı veriyle tekrar üretebilir.
+>
+> Eğitim bölümünde **29.978 e-posta** var, bunların **3.346’sı phishing veya dolandırıcılık**. Pozitif örnekler
+> iki kaynaktan, meşru örnekler başka dört kaynaktan geliyor. Modelin kaynak ipuçlarını öğrenme riski burada başlıyor.
 
 ### Slayt 3 · Klasik yöntemler (≈ 1 dk)
 > Literatürde klasik yöntemler dört grupta. Kara listeler bilinen kötü adresleri engelliyor; ucuz ama yeni
@@ -101,8 +104,8 @@ Demo metinleri: `app/demo_script.md`. Olası sorular: `reports/qa_hazirlik.md`.
 > Sağ alttaki eğrilerde BiLSTM'in 3. epoch'tan sonra ezberlemeye başladığını görüyoruz: eğitim kaybı düşerken
 > doğrulama kaybı yükseliyor. Erken durdurma bunu yakaladı. DistilBERT ise kararlı.
 >
-> Ama burada dikkat: **en basit model olan TF-IDF bile %99.** Bu kadar yüksek skorun ne kadarı gerçekten
-> phishing bilgisi, ne kadarı "bu e-posta hangi derlemden geliyor" ipucu? Bunu test etmek için bir sonraki deneyi yaptık.
+> **DistilBERT’in F1 skoru %98,7, TF-IDF’in %98,6.** Bu kadar yakın iki skorun ne kadarı phishing bilgisi,
+> ne kadarı veri kaynağına özgü ipuçları? Bunu görmek için bir sonraki deneyi yaptık.
 
 ### Slayt 8 · Kaynak değişince (≈ 1,5 dk)
 > Bu deneyde bir phishing kaynağını eğitimden tamamen çıkardık. Örneğin modeli sadece Nazario phishing'iyle
@@ -112,9 +115,9 @@ Demo metinleri: `app/demo_script.md`. Olası sorular: `reports/qa_hazirlik.md`.
 > eğitimde gördükleri phishing türünü öğrenmiş. ROC-AUC'nin yüksek kalması da sıralamanın kısmen korunduğunu,
 > sorunun önemli bir kısmının eşikte olduğunu gösteriyor.
 >
-> En dayanıklı model **DistilBERT**: recall'ı %22, diğerleri %1–3. Önceden eğitilmiş olması genellemeye yardım ediyor.
-> Ama bunun bir bedeli var: sıradan spam'in **%16,6'sını phishing sanıyor**, TF-IDF'te bu oran %4,8.
-> Yani daha geniş bir "şüpheli e-posta" kavramı öğreniyor.
+> **DistilBERT’in yakalama oranı** Nazario’dan Nigerian’a geçince **%22,5**, ters yönde **%21,8** oldu.
+> Sıralamayı ölçen PR-AUC’de iki yönde de öndeydi. Eğitimde kullanılmayan 3.000 sıradan spam örneğinin
+> **%16,6’sını phishing olarak işaretledi**. TF-IDF’te bu oran %4,8.
 >
 > Hata analizinde bir şey daha bulduk: modellerin en emin şekilde "kaçırdığı" bazı phishing örnekleri aslında
 > veri setindeki **etiket hataları**; mesela dolandırıcılık klasöründe kostüm alışverişiyle ilgili bir e-posta var.
@@ -138,19 +141,21 @@ Demo metinleri: `app/demo_script.md`. Olası sorular: `reports/qa_hazirlik.md`.
 > 3. **Spam (replika saat):** "Bu bir reklam spam'i. Üç model de MEŞRU diyor; spam'i phishing saymıyor,
 >    çünkü veri setinde bu ayrımı biz yaptık."
 > 4. **Türkçe phishing:** "Son olarak Türkçe bir phishing yazıyorum. Eğitim verisinde hiç Türkçe yok.
->    TF-IDF ve BiLSTM kaçırıyor, **sadece DistilBERT yakalıyor, %97.** Kerem'in anlattığı genelleme farkının canlı hâli bu."
+>    TF-IDF ve BiLSTM kaçırıyor, DistilBERT yakalıyor. **0,97 bu tek e-postanın model skoru.**
+>    Türkçe performansını ölçmek için ayrı bir etiketli test setine ihtiyacımız var."
 >
 > *(Demo çalışmazsa: slayttaki ekran görüntüsü üzerinden anlat ya da yedek videoyu aç.)*
 
 ### Slayt 10 · Sonuç (≈ 1 dk)
-> Üç ana çıkarımımız var.
-> Birincisi, **en kritik adım veri kararıydı.** Spam'i phishing saymak ve kaynak ipuçlarını bırakmak skorları şişiriyor.
-> İkincisi, aynı dağılımda üç model de %99 civarında; bu literatürle uyumlu.
-> Üçüncüsü, **phishing türü değişince performans ciddi düşüyor.** Önceden eğitilmiş DistilBERT en dayanıklısı
-> ama yeterli değil; gerçek kullanım için güncel ve çeşitli veri, kalibrasyon gerekiyor.
+> Sonuç olarak DistilBERT’in aynı kaynaklardan ayrılan testte F1 skoru **%98,7**. Eğitim dışında bırakılan
+> phishing kaynağında ise yakalama oranı **yaklaşık %22**. Bu fark, gerçek kullanım öncesi hangi verileri
+> toplamamız gerektiğini gösteriyor.
 >
-> Sınırlılıklarımız: sadece İngilizce eğitim verisi, eski derlemler ve başlık/URL analizi yok.
-> Kodun tamamı, veri kartı, teknik rapor ve eğitilmiş modeller GitHub'da, QR kodla ulaşabilirsiniz.
+> **Önceliğimiz**, farklı ve güncel kaynaklardan doğrulanmış phishing ve meşru e-postalar toplamak.
+> Eğitim verimiz İngilizce ve derlemlerin önemli bölümü eski. Türkçe için ayrı bir test seti hazırlamak,
+> sıradan spam örneklerini değerlendirmeye katmak ve şüpheli etiketleri elle doğrulamak gerekiyor.
+>
+> Kod, veri kartı, teknik rapor ve eğitilmiş modeller GitHub'da. QR kodla ulaşabilirsiniz.
 > Dinlediğiniz için teşekkürler, sorularınızı alabiliriz.
 
 ---

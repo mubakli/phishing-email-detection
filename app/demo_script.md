@@ -9,7 +9,7 @@ Modellerin yüklenmesi ~5 sn, her analiz < 0,5 sn. Sunumdan önce bir kez açıp
 | 2 | Aşağıda **BiLSTM dikkat ağırlıkları** ve **TF-IDF kelime katkıları** | account / limited / update koyu; TF-IDF'te en çok katkı veren 10 kelime | Model neye bakıyor? Attention göreli, TF-IDF katkısı doğrusal. |
 | 3 | Hazır örneklerden bir **Enron** e-postası | 3 model MEŞRU, olasılık ≈ 0 | |
 | 4 | Aşağıdaki **spam** metnini yapıştır | 3 model MEŞRU (0,03 / 0,00 / 0,01) | Spam ≠ phishing; reklam spam'ini phishing saymıyor. |
-| 5 | Aşağıdaki **Türkçe phishing** metnini yapıştır | **Sadece DistilBERT PHISHING (0,97)**; TF-IDF 0,17, BiLSTM 0,23 | Eğitimde hiç Türkçe yok. Ön-eğitimli model görülmemiş dağılımda daha iyi — kaynaklar arası testteki bulgunun canlı hâli. |
+| 5 | Aşağıdaki **Türkçe phishing** metnini yapıştır | **Sadece DistilBERT PHISHING (0,97)**; TF-IDF 0,17, BiLSTM 0,23 | Eğitim verisi İngilizce. 0,97 bu e-postanın model skoru. Türkçe performansı için ayrı bir etiketli test seti gerekiyor. |
 | 6 | (İsteğe bağlı) seyircinin yazdığı kısa bir e-posta | — | |
 
 **4 · Spam**
