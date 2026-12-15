@@ -144,13 +144,13 @@ function imgSize(rel, maxW, maxH) { // keep aspect ratio of a PNG
   s.addImage({ path: R("results/figures/data_sources.png"), x: 0.4, y: 1.25, w: sz.w, h: sz.h });
   card(s, 0.5, 4.2, 5.1, 0.95);
   text(s, [
-    { text: "42.155 e-posta", options: { bold: true } },
-    { text: "  ·  4.781 phishing  ·  37.374 meşru  ·  oran ≈ 1 : 8", options: { breakLine: true } },
+    { text: "42.829 e-posta", options: { bold: true } },
+    { text: "  ·  4.781 phishing  ·  38.048 meşru  ·  oran ≈ 1 : 8", options: { breakLine: true } },
     { text: "Kaggle “Phishing Email Dataset” (Al-Subaiey vd., 2024); kaynak bazlı 6 CSV kullanıldı (birleşik dosya kaynağı kaybettiriyor).", options: { color: MUTED, fontSize: 10.5 } },
   ], { x: 0.65, y: 4.3, w: 4.85, h: 0.8, fontSize: 13 });
 
   const steps = [
-    ["Etiket kararı", "Nazario + Nigerian → 1; diğer 4 corpus'un meşru e-postaları → 0. 31.043 genel spam eğitimden çıkarıldı (ayrı analiz)."],
+    ["Etiket kararı", "Nazario + Nigerian → 1; diğer 4 corpus'un meşru e-postaları → 0. 31.007 genel spam eğitimden çıkarıldı (ayrı analiz)."],
     ["Biçim birleştirme", "HTML→metin, küçük harf, URL→<url>, e-posta→<email>, rakam→0, corpus adları maskelendi (jose@monkey.org, enron…)."],
     ["Tekrar temizliği", "1.646 birebir kopya silindi; MinHash LSH (Jaccard ≥ 0,9) ile 2.066 e-posta yakın-kopya grubunda."],
     ["Bölme", "%70 / 15 / 15, yakın-kopya grubu bölünmeden, kaynağa göre tabakalı, seed 42 → split dosyaları repoda."],
